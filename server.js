@@ -10,9 +10,10 @@ app.use(express.static('public'));
 
 let pool = [];
 const maxNumber = 75;
-resetPool();
-let calledNumbers = [];
+let calledNumbers = [];   // ✅ declarar antes de usar
 let hostSocketId = null;
+
+resetPool();
 
 function resetPool() {
   pool = Array.from({ length: maxNumber }, (_, i) => i + 1);
@@ -30,6 +31,7 @@ function shuffle(array) {
 io.on('connection', socket => {
   console.log('conectado', socket.id);
 
+  // enviar estado inicial
   socket.emit('state', { calledNumbers, maxNumber });
 
   socket.on('join-as-host', () => {
@@ -56,6 +58,7 @@ io.on('connection', socket => {
   });
 
   socket.on('bingo-claim', ({ player, marks }) => {
+    // Podés validar aquí si realmente ganó
     io.emit('bingo-claimed', { player, marks, by: socket.id });
   });
 
